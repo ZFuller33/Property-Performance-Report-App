@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Holiday Property Performance & Optimisation Report</title>
+  <!-- Responsive -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Basic styling -->
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    header {
+      background: #1f4f82;
+      color: white;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    header button {
+      border: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: white;
+      color: #1f4f82;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    header button:hover {
+      filter: brightness(0.95);
+    }
+
+    .app {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.08);
+      flex: 1;
+      min-width: 320px;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #6b7280;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #4b5563;
+      margin-bottom: 0.25rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .checkbox-row input {
+      margin: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .badge.active {
+      background: #ecfdf3;
+      color: #15803d;
+    }
+
+    .badge.inactive {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    .report {
+      max-width: 900px;
+      margin: 0 auto;
+      font-size: 0.9rem;
+    }
+
+    .report-section {
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .report-section:last-child {
+      border-bottom: none;
+    }
+
+    .report h1 {
+      margin-top: 0;
+      font-size: 1.35rem;
+      margin-bottom: 0.15rem;
+    }
+
+    .report-subtitle {
+      color: #6b7280;
+      font-size: 0.85rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    .meta span {
+      background: #f3f4f6;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 0.4rem 0.45rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .score-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    .score-bar {
+      position: relative;
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      margin-left: 1rem;
+      overflow: hidden;
+      min-width: 120px;
+    }
+
+    .score-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+    }
+
+    .impact-list {
+      margin: 0.4rem 0 0.2rem;
+      padding-left: 1.1rem;
+    }
+
+    .impact-list li {
+      margin-bottom: 0.15rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.4rem 0 0.2rem;
+      font-size: 0.75rem;
+    }
+
+    .pill {
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .btn-small {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      background: white;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.7rem;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      background: #f9fafb;
+    }
+
+    @media print {
+      header, .panel.form-panel {
+        display: none;
+      }
+      body {
+        background: white;
+      }
+      .app {
+        padding: 0;
+      }
+      .panel.report-panel {
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Property Performance & Optimisation Report Builder</h1>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </header>
+
+  <div id="root"></div>
+
+  <!-- React + Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- APP CODE -->
+  <script type="text/babel">
+    const { useState } = React;
+
+    function toNumber(value) {
+      const n = parseFloat(value);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function yoy(current, previous) {
+      const cur = toNumber(current);
+      const prev = toNumber(previous);
+      if (prev === 0) return "—";
+      const diff = ((cur - prev) / prev) * 100;
+      const rounded = Math.round(diff * 10) / 10;
+      const arrow = diff > 0 ? "▲" : diff < 0 ? "▼" : "";
+      return `${arrow} ${rounded}%`;
+    }
+
+    function computeOptimisationScore(flags) {
+      const keys = Object.keys(flags);
+      const active = keys.filter(k => flags[k]).length;
+      if (!keys.length) return 0;
+      return Math.round((active / keys.length) * 100);
+    }
+
+    function App() {
+      const [form, setForm] = useState({
+        propertyName: "Ocean View Cottage",
+        ownerName: "Alex & Taylor Smith",
+        period: "1 Jan – 31 Dec 2024",
+        lastYearLabel: "2023",
+        thisYearLabel: "2024",
+
+        // metrics
+        revenueLast: 45000,
+        revenueThis: 52000,
+        nightsLast: 180,
+        nightsThis: 205,
+        bookingValLast: 500,
+        bookingValThis: 520,
+        adrLast: 150,
+        adrThis: 165,
+        losLast: 4.2,
+        losThis: 4.0,
+        leadTimeLast: 45,
+        leadTimeThis: 40,
+
+        summary: "Occupancy and revenue have both increased year-on-year, driven by stronger shoulder-season demand and the introduction of short breaks.",
+
+        // optimisation flags
+        optPricing: true,
+        optShortBreaks: true,
+        optCalendarFlex: true,
+        optPets: false,
+        optBasePrices: true
+      });
+
+      const handleChange = (field) => (e) => {
+        const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+        setForm(prev => ({ ...prev, [field]: value }));
+      };
+
+      const optimisationFlags = {
+        pricing: form.optPricing,
+        shortBreaks: form.optShortBreaks,
+        calendarFlex: form.optCalendarFlex,
+        pets: form.optPets,
+        basePrices: form.optBasePrices
+      };
+
+      const score = computeOptimisationScore(optimisationFlags);
+
+      return (
+        <div className="app">
+          <div className="panel form-panel">
+            <h2>Input data</h2>
+
+            <label>Property name</label>
+            <input type="text" value={form.propertyName} onChange={handleChange("propertyName")} />
+
+            <label>Owner name</label>
+            <input type="text" value={form.ownerName} onChange={handleChange("ownerName")} />
+
+            <div className="two-col">
+              <div>
+                <label>Period shown</label>
+                <input type="text" value={form.period} onChange={handleChange("period")} />
+              </div>
+              <div>
+                <label>Comparison years</label>
+                <input
+                  type="text"
+                  value={`${form.lastYearLabel} vs ${form.thisYearLabel}`}
+                  onChange={(e) => {
+                    // simple split on "vs"
+                    const parts = e.target.value.split("vs");
+                    if (parts.length === 2) {
+                      setForm(prev => ({
+                        ...prev,
+                        lastYearLabel: parts[0].trim(),
+                        thisYearLabel: parts[1].trim()
+                      }));
+                    }
+                  }}
+                />
+              </div>
+            </div>
+
+            <h3 style={{ fontSize: "0.9rem", marginTop: "0.75rem" }}>Year-on-year metrics</h3>
+            <div className="two-col">
+              <div>
+                <label>Total revenue last year (£)</label>
+                <input type="number" value={form.revenueLast} onChange={handleChange("revenueLast")} />
+              </div>
+              <div>
+                <label>Total revenue this year (£)</label>
+                <input type="number" value={form.revenueThis} onChange={handleChange("revenueThis")} />
+              </div>
+
+              <div>
+                <label>Nights booked last year</label>
+                <input type="number" value={form.nightsLast} onChange={handleChange("nightsLast")} />
+              </div>
+              <div>
+                <label>Nights booked this year</label>
+                <input type="number" value={form.nightsThis} onChange={handleChange("nightsThis")} />
+              </div>
+
+              <div>
+                <label>Avg booking value last year (£)</label>
+                <input type="number" value={form.bookingValLast} onChange={handleChange("bookingValLast")} />
+              </div>
+              <div>
+                <label>Avg booking value this year (£)</label>
+                <input type="number" value={form.bookingValThis} onChange={handleChange("bookingValThis")} />
+              </div>
+
+              <div>
+                <label>ADR last year (£)</label>
+                <input type="number" value={form.adrLast} onChange={handleChange("adrLast")} />
+              </div>
+              <div>
+                <label>ADR this year (£)</label>
+                <input type="number" value={form.adrThis} onChange={handleChange("adrThis")} />
+              </div>
+
+              <div>
+                <label>Avg length of stay last year (nights)</label>
+                <input type="number" step="0.1" value={form.losLast} onChange={handleChange("losLast")} />
+              </div>
+              <div>
+                <label>Avg length of stay this year (nights)</label>
+                <input type="number" step="0.1" value={form.losThis} onChange={handleChange("losThis")} />
+              </div>
+
+              <div>
+                <label>Booking lead time last year (days)</label>
+                <input type="number" value={form.leadTimeLast} onChange={handleChange("leadTimeLast")} />
+              </div>
+              <div>
+                <label>Booking lead time this year (days)</label>
+                <input type="number" value={form.leadTimeThis} onChange={handleChange("leadTimeThis")} />
+              </div>
+            </div>
+
+            <label>Summary insight</label>
+            <textarea value={form.summary} onChange={handleChange("summary")} />
+
+            <h3 style={{ fontSize: "0.9rem", marginTop: "0.75rem" }}>Optimisation actions</h3>
+
+            <div className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.optPricing}
+                onChange={handleChange("optPricing")}
+              />
+              <span>Optimised pricing</span>
+            </div>
+            <div className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.optShortBreaks}
+                onChange={handleChange("optShortBreaks")}
+              />
+              <span>Flexible short breaks</span>
+            </div>
+            <div className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.optCalendarFlex}
+                onChange={handleChange("optCalendarFlex")}
+              />
+              <span>Calendar flexibility (multiple bookings per week)</span>
+            </div>
+            <div className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.optPets}
+                onChange={handleChange("optPets")}
+              />
+              <span>Accepting pets</span>
+            </div>
+            <div className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.optBasePrices}
+                onChange={handleChange("optBasePrices")}
+              />
+              <span>Optimal base prices (following recommendations)</span>
+            </div>
+
+            <button
+              className="btn-small"
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              style={{ marginTop: "0.75rem" }}
+            >
+              Scroll to report
+            </button>
+          </div>
+
+          <div className="panel report-panel">
+            <Report form={form} score={score} />
+          </div>
+        </div>
+      );
+    }
+
+    function Report({ form, score }) {
+      const {
+        propertyName,
+        ownerName,
+        period,
+        lastYearLabel,
+        thisYearLabel,
+        summary
+      } = form;
+
+      const metrics = [
+        {
+          name: "Total Revenue (£)",
+          last: form.revenueLast,
+          this: form.revenueThis,
+          meaning: "Overall income generated by your property."
+        },
+        {
+          name: "Nights Booked",
+          last: form.nightsLast,
+          this: form.nightsThis,
+          meaning: "Shows occupancy and overall booking volume."
+        },
+        {
+          name: "Average Booking Value (£)",
+          last: form.bookingValLast,
+          this: form.bookingValThis,
+          meaning: "Reflects how valuable each booking is on average."
+        },
+        {
+          name: "Average Daily Rate (ADR)",
+          last: form.adrLast,
+          this: form.adrThis,
+          meaning: "Indicates price strength and competitiveness per night."
+        },
+        {
+          name: "Average Length of Stay (nights)",
+          last: form.losLast,
+          this: form.losThis,
+          meaning: "Changes here affect turnover efficiency and revenue."
+        },
+        {
+          name: "Booking Lead Time (days)",
+          last: form.leadTimeLast,
+          this: form.leadTimeThis,
+          meaning: "Shorter lead times usually reflect stronger demand."
+        }
+      ];
+
+      const optimisationRows = [
+        {
+          label: "Optimised Pricing",
+          active: form.optPricing,
+          impact: "Up to 20% annual revenue uplift and ~5 additional bookings."
+        },
+        {
+          label: "Flexible Short Breaks",
+          active: form.optShortBreaks,
+          impact: "Short breaks (2–6 nights) can drive up to 60% higher weekly equivalent income."
+        },
+        {
+          label: "Calendar Flexibility (more than one booking per week)",
+          active: form.optCalendarFlex,
+          impact: "Increased capacity for short breaks; potential uplift of ~19% revenue and 6 extra bookings."
+        },
+        {
+          label: "Accepting Pets",
+          active: form.optPets,
+          impact: "Pet-friendly stays can add around 17% more revenue and 3 extra bookings."
+        },
+        {
+          label: "Optimal Base Prices",
+          active: form.optBasePrices,
+          impact: "Owners who set manual prices typically earn up to 26% less than those following recommendations."
+        }
+      ];
+
+      const estimatedUplift = (() => {
+        // very simple illustration using flags
+        const base = 0;
+        const add = (cond, value) => cond ? value : 0;
+        return base
+          + add(form.optPricing, 0.2)
+          + add(form.optShortBreaks, 0.15)
+          + add(form.optCalendarFlex, 0.1)
+          + add(form.optPets, 0.08)
+          + add(form.optBasePrices, 0.07);
+      })();
+
+      const upliftPercent = Math.round(estimatedUplift * 1000) / 10; // one decimal place
+
+      return (
+        <div className="report">
+          <section className="report-section">
+            <h1>Holiday Property Performance & Optimisation Report</h1>
+            <div className="report-subtitle">
+              Tailored view of how your property has performed year-on-year and how well it is optimised for revenue.
+            </div>
+            <div className="meta">
+              <span>Property: <strong>{propertyName}</strong></span>
+              <span>Owner: {ownerName}</span>
+              <span>Period: {period}</span>
+              <span>Comparison: {lastYearLabel} vs {thisYearLabel}</span>
+            </div>
+          </section>
+
+          <section className="report-section">
+            <h2>1. Year-on-Year Property Performance</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>{lastYearLabel}</th>
+                  <th>{thisYearLabel}</th>
+                  <th>YoY Change</th>
+                  <th>What this means</th>
+                </tr>
+              </thead>
+              <tbody>
+                {metrics.map((m) => (
+                  <tr key={m.name}>
+                    <td><strong>{m.name}</strong></td>
+                    <td>{m.last}</td>
+                    <td>{m.this}</td>
+                    <td>{yoy(m.this, m.last)}</td>
+                    <td>{m.meaning}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <p style={{ marginTop: "0.6rem" }}>
+              <strong>Summary:</strong> {summary}
+            </p>
+          </section>
+
+          <section className="report-section">
+            <h2>2. Your Property’s Optimisation Score</h2>
+            <div className="score-row">
+              <div>
+                <div className="score-value">{score}%</div>
+                <div style={{ fontSize: "0.8rem", color: "#6b7280" }}>
+                  Perfect optimisation is 100%. Each optimisation action below is worth 20%.
+                </div>
+              </div>
+              <div className="score-bar">
+                <div
+                  className="score-bar-fill"
+                  style={{ width: `${score}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <table style={{ marginTop: "0.75rem" }}>
+              <thead>
+                <tr>
+                  <th>Optimisation Action</th>
+                  <th>Status</th>
+                  <th>Revenue impact potential</th>
+                </tr>
+              </thead>
+              <tbody>
+                {optimisationRows.map((row) => (
+                  <tr key={row.label}>
+                    <td><strong>{row.label}</strong></td>
+                    <td>
+                      <span className={`badge ${row.active ? "active" : "inactive"}`}>
+                        {row.active ? "Activated" : "Not activated"}
+                      </span>
+                    </td>
+                    <td>{row.impact}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+
+          <section className="report-section">
+            <h2>3. Key Insights & Recommendations</h2>
+            <p>
+              Based on the current optimisation settings, we’ve highlighted the actions most likely
+              to grow your revenue over the next year.
+            </p>
+
+            <div className="pill-row">
+              <span className="pill">High impact</span>
+              <span className="pill">Quick win</span>
+              <span className="pill">Demand-led pricing</span>
+              <span className="pill">Calendar efficiency</span>
+              <span className="pill">Pet-friendly demand</span>
+            </div>
+
+            <h3 style={{ fontSize: "0.95rem", marginTop: "0.6rem" }}>Top priorities</h3>
+            <ul className="impact-list">
+              {!form.optPricing && (
+                <li>
+                  <strong>Turn on dynamic pricing.</strong> Align nightly rates with local market
+                  demand to capture peak pricing and maintain occupancy off-peak.
+                </li>
+              )}
+              {!form.optShortBreaks && (
+                <li>
+                  <strong>Enable flexible short breaks (2–6 nights).</strong> Capture modern
+                  booking patterns and fill calendar gaps between longer stays.
+                </li>
+              )}
+              {!form.optCalendarFlex && (
+                <li>
+                  <strong>Allow more than one booking per week.</strong> This lets you accept
+                  multiple shorter stays and convert more enquiries into confirmed bookings.
+                </li>
+              )}
+              {!form.optPets && (
+                <li>
+                  <strong>Consider accepting pets.</strong> Pet-friendly stays tap into a large and
+                  growing share of UK holiday demand. You can add a Good Housekeeping Bond for
+                  additional peace of mind.
+                </li>
+              )}
+              {!form.optBasePrices && (
+                <li>
+                  <strong>Align base prices with our recommendations.</strong> Owners who don’t
+                  follow data-led pricing typically earn significantly less over the year.
+                </li>
+              )}
+              {form.optPricing && form.optShortBreaks && form.optCalendarFlex && form.optPets && form.optBasePrices && (
+                <li>
+                  All optimisation tools are currently activated. Focus on fine-tuning prices around
+                  key events, monitoring competitor trends, and refreshing listing content to
+                  continue growing performance.
+                </li>
+              )}
+            </ul>
+          </section>
+
+          <section className="report-section">
+            <h2>4. Estimated Revenue Uplift</h2>
+            <p>
+              If all optimisation actions are activated and maintained over the next 12 months, we
+              estimate a potential uplift of up to <strong>{upliftPercent}%</strong> in annual revenue,
+              based on similar properties and your current performance.
+            </p>
+
+            <p style={{ fontSize: "0.8rem", color: "#6b7280" }}>
+              This is an illustration using your optimisation settings and typical impacts seen in
+              comparable properties. Actual performance will vary depending on demand, competition
+              and property specifics.
+            </p>
+          </section>
+
+          <section className="report-section">
+            <h2>5. Next Steps</h2>
+            <ol className="impact-list">
+              <li>Review the optimisation actions marked as <em>Not activated</em> and decide which can be enabled in the next month.</li>
+              <li>Monitor your booking pace, occupancy and pricing against nearby competitors.</li>
+              <li>Schedule a check-in with your account manager to review performance and refine pricing.</li>
+            </ol>
+          </section>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
